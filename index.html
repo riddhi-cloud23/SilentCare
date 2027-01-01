@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SilentCare — Editorial Healthcare & Accessibility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF8F4;
+      --bg-soft: #F2EEE6;
+      --surface: #FFFFFF;
+      --ink: #131E19;
+      --muted: #58665F;
+      --forest: #1C4D3B;
+      --forest-light: #E2F1EA;
+      --lavender: #E8E1FA;
+      --lavender-ink: #3E2A70;
+      --coral: #C94A5A;
+      --coral-soft: #FBE9EC;
+      --amber: #A66A12;
+      --amber-soft: #FDF3E1;
+      --border: rgba(19, 30, 25, 0.12);
+      --border-strong: rgba(19, 30, 25, 0.24);
+      --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
+      --font-serif: "EB Garamond", Georgia, serif;
+      --font-scale: 1;
+      --letter-space: 0px;
+      --word-space: 0px;
+      --line-h: 1.55;
+      --radius: 26px;
+      --radius-sm: 14px;
+      --shadow: 0 18px 50px rgba(19, 30, 25, 0.06);
+    }
+
+    body.high-contrast {
+      --bg: #050505;
+      --bg-soft: #111111;
+      --surface: #0D0D0D;
+      --ink: #FFFFFF;
+      --muted: #E4E4E7;
+      --forest: #00F5B8;
+      --forest-light: #00291E;
+      --lavender: #271E47;
+      --lavender-ink: #E9D5FF;
+      --coral: #FF6B81;
+      --coral-soft: #361018;
+      --amber: #FDE047;
+      --amber-soft: #2E2405;
+      --border: #FFFFFF;
+      --border-strong: #FFFFFF;
+      --shadow: none;
+    }
+
+    body.dyslexia-font {
+      --font-sans: "Comic Sans MS", "Chalkboard SE", "Lexend", sans-serif;
+      --font-serif: "Comic Sans MS", "Chalkboard SE", sans-serif;
+      --letter-space: 0.055em;
+      --word-space: 0.15em;
+      --line-h: 1.85;
+    }
+
+    body.calm-mode * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: calc(16px * var(--font-scale));
+      letter-spacing: var(--letter-space);
+      word-spacing: var(--word-space);
+      line-height: var(--line-h);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 85% -8%, rgba(232, 225, 250, 0.85), transparent 65%),
+        radial-gradient(760px 420px at 10% 6%, rgba(226, 241, 234, 0.85), transparent 62%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+    body.high-contrast { background: var(--bg); }
+
+    .a11y-dock {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      background: rgba(250, 248, 244, 0.82);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    body.high-contrast .a11y-dock { background: rgba(5, 5, 5, 0.95); }
+
+    .brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-right: 12px;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--forest);
+      box-shadow: 0 0 0 4px var(--forest-light);
+    }
+
+    button, select, input, textarea { font: inherit; color: var(--ink); }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.84rem;
+      transition: transform 0.2s cubic-bezier(.22,1,.36,1), border-color 0.2s, background 0.2s;
+    }
+    .pill-btn:hover { transform: translateY(-2px); border-color: var(--ink); }
+    .pill-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .pill-btn.cta {
+      background: var(--forest);
+      color: #FFFFFF;
+      border-color: var(--forest);
+      padding: 11px 22px;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+    body.high-contrast .pill-btn.cta { color: #050505; }
+    .pill-btn.soft {
+      background: var(--lavender);
+      color: var(--lavender-ink);
+      border-color: transparent;
+      padding: 11px 20px;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+    .pill-btn.danger {
+      background: var(--coral-soft);
+      color: var(--coral);
+      border-color: rgba(201, 74, 90, 0.3);
+    }
+
+    .alert-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(19, 30, 25, 0.72);
+      backdrop-filter: blur(12px);
+    }
+    .alert-overlay.active { display: flex; }
+    .alert-card {
+      width: min(560px, 100%);
+      padding: 40px 34px;
+      border-radius: 34px;
+      background: var(--surface);
+      border: 2px solid var(--forest);
+      text-align: center;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.28);
+      animation: breatheAlert 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes breatheAlert {
+      from { transform: scale(0.985); box-shadow: 0 0 0 0 rgba(28, 77, 59, 0.22); }
+      to   { transform: scale(1.015); box-shadow: 0 0 0 18px rgba(28, 77, 59, 0.08); }
+    }
+
+    .container { width: min(1220px, 92vw); margin: 0 auto; padding-bottom: 90px; }
+    .hero { padding: 64px 0 34px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+    .wave-bars { display: inline-flex; align-items: center; gap: 3px; height: 16px; }
+    .wave-bars span {
+      display: block;
+      width: 3px;
+      border-radius: 99px;
+      background: var(--forest);
+      animation: eq 1.2s ease-in-out infinite;
+    }
+    .wave-bars span:nth-child(2) { animation-delay: 0.15s; height: 14px; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.3s; height: 9px; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.45s; height: 16px; }
+    @keyframes eq { 0%, 100% { height: 5px; } 50% { height: 16px; } }
+
+    h1.hero-title {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: clamp(2.8rem, 6.2vw, 5.2rem);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      margin: 0;
+      max-width: 15ch;
+    }
+    h1.hero-title em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      color: var(--forest);
+    }
+    .hero-sub { max-width: 58ch; color: var(--muted); font-size: 1.15rem; margin: 22px 0 30px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+    .river-wrap {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-top: 24px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .river-svg { width: 100%; height: 165px; display: block; }
+    .river-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 36px;
+      fill: var(--forest);
+      font-weight: 500;
+    }
+    body.high-contrast .river-text { fill: #00F5B8; }
+
+    .editorial-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin: 20px 0 34px;
+    }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .stat-num { font-family: var(--font-serif); font-style: italic; font-size: 2rem; line-height: 1; color: var(--forest); }
+    .stat-label { font-size: 0.88rem; color: var(--muted); margin-top: 6px; }
+
+    .tab-rail {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 4px 14px rgba(19, 30, 25, 0.08); }
+    .panel { display: none; animation: fadeUp 0.35s cubic-bezier(.22,1,.36,1); }
+    .panel.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { font-size: 1.55rem; letter-spacing: -0.025em; margin: 0 0 6px; }
+    .card h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 500; color: var(--forest); }
+    .card h3 { margin: 0 0 8px; font-size: 1.15rem; }
+    .muted { color: var(--muted); font-size: 0.93rem; }
+
+    /* Science-lab anatomical model styling */
+    .body-stage {
+      background: linear-gradient(180deg, #F6F3EC 0%, #EAE5DA 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 18px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 14px 0;
+      position: relative;
+    }
+    body.high-contrast .body-stage { background: #101010; }
+    .model-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .anatomy-part {
+      fill: url(#muscleGrad);
+      stroke: #4E3936;
+      stroke-width: 1.5;
+      cursor: pointer;
+      transition: fill 0.18s ease, stroke 0.18s ease, filter 0.18s ease;
+    }
+    .anatomy-part:hover {
+      fill: #D49A8A;
+      stroke: var(--lavender-ink);
+      stroke-width: 2.2;
+    }
+    .anatomy-part.selected {
+      fill: #E06D7B;
+      stroke: #8A1C2C;
+      stroke-width: 2.6;
+      filter: drop-shadow(0 0 8px rgba(201, 74, 90, 0.5));
+    }
+    .anatomy-part.logged-mild { fill: #E7C27D; }
+    .anatomy-part.logged-mod { fill: #E69A64; }
+    .anatomy-part.logged-severe { fill: #D95367; }
+    .anatomy-line {
+      stroke: rgba(78, 57, 54, 0.34);
+      stroke-width: 1.1;
+      fill: none;
+      pointer-events: none;
+    }
+    .anatomy-label {
+      font-size: 8.5px;
+      font-weight: 700;
+      fill: #2A2422;
+      pointer-events: none;
+      text-anchor: middle;
+    }
+    body.high-contrast .anatomy-label { fill: #FFFFFF; }
+    .anatomy-layer { transition: opacity 0.25s ease, transform 0.32s cubic-bezier(.22,1,.36,1); }
+    .anatomy-layer.hidden { opacity: 0; pointer-events: none; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+    .chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--forest); color: #FFFFFF; border-color: var(--forest); }
+    body.high-contrast .chip.active { color: #050505; }
+
+    .entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+    .entry-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .tag {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--forest-light);
+      color: var(--forest);
+    }
+    .tag.high { background: var(--coral-soft); color: var(--coral); }
+    .tag.amber { background: var(--amber-soft); color: var(--amber); }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      outline: none;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus { border-color: var(--forest); }
+
+    .slot-card { padding: 18px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg-soft); }
+    .slot-card.speaking { background: var(--lavender); border-color: var(--lavender-ink); transform: translateY(-3px); }
+
+    .diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 14px; }
+    .diff-box { padding: 18px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg-soft); }
+    .diff-box.after { background: var(--forest-light); border-color: rgba(28, 77, 59, 0.28); }
+
+    .disclaimer {
+      margin-top: 32px;
+      padding: 16px 22px;
+      border-radius: 18px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(166, 106, 18, 0.25);
+      color: var(--amber);
+      font-size: 0.88rem;
+    }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 1000;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Full-Screen Nurse Call Overlay -->
+  <div id="alertOverlay" class="alert-overlay" role="dialog" aria-live="assertive">
+    <div class="alert-card">
+      <div class="tag" style="display:inline-block;margin-bottom:12px;">Live Clinic Alert</div>
+      <h2 id="alertTitle" style="font-family:var(--font-serif);font-style:italic;font-size:2.4rem;margin:6px 0;">Doctor Calling: Room 4</h2>
+      <p id="alertSub" class="muted" style="font-size:1.05rem;">Visual + haptic cue triggered. Please proceed to Exam Room 4.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px;">
+        <button class="pill-btn cta" onclick="ackAlert()">I Understand</button>
+        <button class="pill-btn soft" onclick="triggerAlert('Repeat: Room 4 Ready', 'Nurse re-sent alert cue', 'double')">Replay Cue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editorial Accessibility Dock -->
+  <header class="a11y-dock" aria-label="Accessibility Controls">
+    <span class="brand-mini"><span class="brand-dot"></span>SilentCare</span>
+    <button class="pill-btn" id="btnDyslexia" onclick="toggleClass('dyslexia-font','btnDyslexia')">Dyslexia Font</button>
+    <button class="pill-btn" id="btnContrast" onclick="toggleClass('high-contrast','btnContrast')">High Contrast</button>
+    <button class="pill-btn" id="btnCalm" onclick="toggleClass('calm-mode','btnCalm')">Calm Mode</button>
+    <button class="pill-btn" onclick="stepFont(-0.1)">A-</button>
+    <button class="pill-btn" onclick="stepFont(0.1)">A+</button>
+    <button class="pill-btn" onclick="previewAlertPattern()">Test Alert</button>
+    <span style="margin-left:auto;font-size:0.82rem;font-weight:700;color:var(--muted);" id="wipeTimer">Auto-Wipe 15:00</span>
+    <button class="pill-btn danger" onclick="wipeSession()">Wipe</button>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">
+        <span class="wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        Steel City Codes • Healthcare & Accessibility
+      </div>
+      <h1 class="hero-title">Care that <em>moves quietly</em> with every patient.</h1>
+      <p class="hero-sub">
+        Tap exact anatomical regions on a science-lab front/back model, track 1–10 pain deltas, decode prescriptions, and route home delivery through partner chemist shops.
+      </p>
+      <div class="hero-actions">
+        <button class="pill-btn cta" onclick="switchTab('triage'); document.getElementById('workspace').scrollIntoView();">Start Intake Demo</button>
+        <button class="pill-btn soft" onclick="triggerAlert('Doctor Calling: Room 4', 'Visual + haptic alert for Patient #104', 'heartbeat')">Trigger Nurse Call</button>
+        <button class="pill-btn" style="padding:11px 20px;font-size:0.94rem;" onclick="switchTab('decoder'); document.getElementById('workspace').scrollIntoView();">Try Rx Decoder</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Scroll-Scrubbed River Wave Ribbon -->
+  <div class="river-wrap" aria-hidden="true">
+    <svg class="river-svg" viewBox="0 0 1440 180" preserveAspectRatio="none">
+      <path id="waveRiverPath" fill="none" stroke="rgba(28,77,59,0.14)" stroke-width="1.5"
+        d="M -200,95 C 120,10 380,180 720,95 C 1060,10 1320,180 1640,95" />
+      <text class="river-text">
+        <textPath id="riverTextPath" href="#waveRiverPath" startOffset="0%">
+          Tap where it hurts  •  Haptic nurse alerts  •  Plain-language doses  •  Dyslexia & Web Speech  •  Assisted chemist delivery  •  Tap where it hurts  •  Haptic nurse alerts  •
+        </textPath>
+      </text>
+    </svg>
+  </div>
+
+  <main class="container" id="workspace">
+    <div class="editorial-strip">
+      <div class="stat-pill"><div class="stat-num">Front & Back</div><div class="stat-label">Distinct anterior & posterior biology views with neck & shoulders</div></div>
+      <div class="stat-pill"><div class="stat-num">1–10</div><div class="stat-label">Multi-spot pain scale with escalation trend deltas</div></div>
+      <div class="stat-pill"><div class="stat-num">Plain</div><div class="stat-label">Jargon-to-human Rx decoder with Morning/Afternoon/Night TTS</div></div>
+      <div class="stat-pill"><div class="stat-num">Doorstep</div><div class="stat-label">Partner chemist routing + home delivery for seniors</div></div>
+    </div>
+
+    <div style="text-align:center;">
+      <nav class="tab-rail" role="tablist">
+        <button class="tab-btn active" data-tab="triage" onclick="switchTab('triage')">1. Body Map & Alerts</button>
+        <button class="tab-btn" data-tab="room" onclick="switchTab('room')">2. Clinician Card & Captions</button>
+        <button class="tab-btn" data-tab="decoder" onclick="switchTab('decoder')">3. Rx Decoder & TTS</button>
+        <button class="tab-btn" data-tab="chemist" onclick="switchTab('chemist')">4. Chemist & Delivery</button>
+        <button class="tab-btn" data-tab="pitch" onclick="switchTab('pitch')">5. Business & Scope</button>
+      </nav>
+    </div>
+
+    <!-- PANEL 1: TRIAGE -->
+    <section id="panel-triage" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2>Lab <em>Anatomical Model</em></h2>
+            <div style="display:flex;gap:8px;">
+              <button class="pill-btn active" id="btnFront" onclick="setBodyView('front')">Anterior (Front)</button>
+              <button class="pill-btn" id="btnBack" onclick="setBodyView('back')">Posterior (Back)</button>
+            </div>
+          </div>
+          <p class="muted">Science-lab musculo-skeletal model. Flip between Front and Back to log separate pain spots.</p>
+
+          <div class="body-stage">
+            <div class="model-meta">
+              <span id="modelViewTitle">FIG 1A • ANTERIOR (FRONT)</span>
+              <span id="modelViewHint">Click neck, shoulders, chest, limbs</span>
+            </div>
+
+            <svg id="anatomySvg" viewBox="0 0 300 470" width="290" height="454" role="img" aria-label="Science lab anatomical body model">
+              <defs>
+                <linearGradient id="muscleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#C88A7E" />
+                  <stop offset="50%" stop-color="#E3B2A4" />
+                  <stop offset="100%" stop-color="#BE7F73" />
+                </linearGradient>
+                <linearGradient id="boneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#F7F3EA" />
+                  <stop offset="100%" stop-color="#DFD7C8" />
+                </linearGradient>
+              </defs>
+
+              <!-- ANTERIOR (FRONT) LAYER -->
+              <g id="layer-front" class="anatomy-layer">
+                <!-- Cranium / Head -->
+                <path class="anatomy-part" data-part="Head / Forehead" d="M150,16 C125,16 112,35 112,58 C112,79 124,95 150,95 C176,95 188,79 188,58 C188,35 175,16 150,16 Z" onclick="selectPart('Head / Forehead', this)" />
+                <path class="anatomy-line" d="M132,48 Q141,44 148,48 M152,48 Q159,44 168,48 M142,78 Q150,83 158,78" />
+
+                <!-- Neck (Sternocleidomastoid / Anterior Cervical) -->
+                <path class="anatomy-part" data-part="Neck (Front / Throat)" d="M131,90 L169,90 L175,123 L125,123 Z" onclick="selectPart('Neck (Front / Throat)', this)" />
+                <path class="anatomy-line" d="M136,93 L146,121 M164,93 L154,121" />
+
+                <!-- Left & Right Shoulders (Deltoids) -->
+                <path class="anatomy-part" data-part="Right Shoulder (Deltoid)" d="M125,120 C96,122 76,138 72,166 L102,172 L114,142 Z" onclick="selectPart('Right Shoulder (Deltoid)', this)" />
+                <path class="anatomy-part" data-part="Left Shoulder (Deltoid)" d="M175,120 C204,122 224,138 228,166 L198,172 L186,142 Z" onclick="selectPart('Left Shoulder (Deltoid)', this)" />
+
+                <!-- Clavicle reference (subtle bone guide) -->
+                <path d="M104,132 Q150,122 196,132" stroke="url(#boneGrad)" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.85" pointer-events="none" />
+
+                <!-- Chest (Pectoralis / Sternum) -->
+                <path class="anatomy-part" data-part="Chest / Pectorals" d="M114,124 L186,124 L193,198 L107,198 Z" onclick="selectPart('Chest / Pectorals', this)" />
+                <line class="anatomy-line" x1="150" y1="128" x2="150" y2="196" />
+                <path class="anatomy-line" d="M118,158 Q135,168 148,155 M182,158 Q165,168 152,155" />
+
+                <!-- Abdomen (Rectus Abdominis) -->
+                <path class="anatomy-part" data-part="Abdomen" d="M109,200 L191,200 L184,264 L116,264 Z" onclick="selectPart('Abdomen', this)" />
+                <path class="anatomy-line" d="M150,202 L150,262 M116,222 L184,222 M118,243 L182,243" />
+
+                <!-- Pelvis / Groin -->
+                <path class="anatomy-part" data-part="Pelvis / Hip (Front)" d="M116,266 L184,266 L192,294 L108,294 Z" onclick="selectPart('Pelvis / Hip (Front)', this)" />
+
+                <!-- Arms -->
+                <path class="anatomy-part" data-part="Right Upper Arm" d="M72,168 L102,172 L96,248 L68,244 Z" onclick="selectPart('Right Upper Arm', this)" />
+                <path class="anatomy-part" data-part="Left Upper Arm" d="M228,168 L198,172 L204,248 L232,244 Z" onclick="selectPart('Left Upper Arm', this)" />
+                <path class="anatomy-part" data-part="Right Forearm / Wrist" d="M68,250 L95,253 L84,325 L60,318 Z" onclick="selectPart('Right Forearm / Wrist', this)" />
+                <path class="anatomy-part" data-part="Left Forearm / Wrist" d="M232,250 L205,253 L216,325 L240,318 Z" onclick="selectPart('Left Forearm / Wrist', this)" />
+
+                <!-- Legs -->
+                <path class="anatomy-part" data-part="Right Thigh / Quadriceps" d="M110,296 L147,296 L143,376 L104,374 Z" onclick="selectPart('Right Thigh / Quadriceps', this)" />
+                <path class="anatomy-part" data-part="Left Thigh / Quadriceps" d="M153,296 L190,296 L196,374 L157,376 Z" onclick="selectPart('Left Thigh / Quadriceps', this)" />
+                <path class="anatomy-part" data-part="Right Shin / Knee" d="M105,380 L142,381 L136,456 L108,456 Z" onclick="selectPart('Right Shin / Knee', this)" />
+                <path class="anatomy-part" data-part="Left Shin / Knee" d="M158,381 L195,380 L192,456 L164,456 Z" onclick="selectPart('Left Shin / Knee', this)" />
+
+                <!-- Anatomical Callout Labels -->
+                <text class="anatomy-label" x="150" y="54">CRANIUM</text>
+                <text class="anatomy-label" x="150" y="110">NECK</text>
+                <text class="anatomy-label" x="88" y="152">SHLDR</text>
+                <text class="anatomy-label" x="212" y="152">SHLDR</text>
+                <text class="anatomy-label" x="150" y="182">CHEST</text>
+                <text class="anatomy-label" x="150" y="236">ABDOMEN</text>
+              </g>
+
+              <!-- POSTERIOR (BACK) LAYER -->
+              <g id="layer-back" class="anatomy-layer hidden">
+                <!-- Occiput / Back of Head -->
+                <path class="anatomy-part" data-part="Back of Head (Occipital)" d="M150,16 C125,16 113,35 113,58 C113,79 125,94 150,94 C175,94 187,79 187,58 C187,35 175,16 150,16 Z" onclick="selectPart('Back of Head (Occipital)', this)" />
+
+                <!-- Posterior Neck (Cervical Spine) -->
+                <path class="anatomy-part" data-part="Neck (Back / Cervical)" d="M128,89 L172,89 L179,124 L121,124 Z" onclick="selectPart('Neck (Back / Cervical)', this)" />
+                <line x1="150" y1="90" x2="150" y2="124" stroke="url(#boneGrad)" stroke-width="5" pointer-events="none" />
+
+                <!-- Posterior Shoulders (Trapezius / Rear Deltoid) -->
+                <path class="anatomy-part" data-part="Right Shoulder (Posterior)" d="M124,120 C93,122 74,139 70,167 L103,173 L116,143 Z" onclick="selectPart('Right Shoulder (Posterior)', this)" />
+                <path class="anatomy-part" data-part="Left Shoulder (Posterior)" d="M176,120 C207,122 226,139 230,167 L197,173 L184,143 Z" onclick="selectPart('Left Shoulder (Posterior)', this)" />
+
+                <!-- Upper Back (Scapula / Thoracic) -->
+                <path class="anatomy-part" data-part="Upper Back / Shoulder Blades" d="M115,125 L185,125 L193,198 L107,198 Z" onclick="selectPart('Upper Back / Shoulder Blades', this)" />
+                <line x1="150" y1="125" x2="150" y2="266" stroke="url(#boneGrad)" stroke-width="6" pointer-events="none" />
+                <path class="anatomy-line" d="M118,148 Q134,174 145,186 M182,148 Q166,174 155,186" />
+
+                <!-- Lower Back (Lumbar) -->
+                <path class="anatomy-part" data-part="Lower Back (Lumbar)" d="M108,200 L192,200 L186,266 L114,266 Z" onclick="selectPart('Lower Back (Lumbar)', this)" />
+
+                <!-- Glutes / Sacrum -->
+                <path class="anatomy-part" data-part="Glutes / Tailbone" d="M112,268 L188,268 L192,304 L108,304 Z" onclick="selectPart('Glutes / Tailbone', this)" />
+                <line class="anatomy-line" x1="150" y1="274" x2="150" y2="302" />
+
+                <!-- Posterior Arms / Triceps -->
+                <path class="anatomy-part" data-part="Right Tricep / Elbow" d="M70,169 L102,173 L95,250 L67,246 Z" onclick="selectPart('Right Tricep / Elbow', this)" />
+                <path class="anatomy-part" data-part="Left Tricep / Elbow" d="M230,169 L198,173 L205,250 L233,246 Z" onclick="selectPart('Left Tricep / Elbow', this)" />
+                <path class="anatomy-part" data-part="Right Forearm (Back)" d="M67,254 L94,256 L83,326 L59,319 Z" onclick="selectPart('Right Forearm (Back)', this)" />
+                <path class="anatomy-part" data-part="Left Forearm (Back)" d="M233,254 L206,256 L217,326 L241,319 Z" onclick="selectPart('Left Forearm (Back)', this)" />
+
+                <!-- Hamstrings & Calves -->
+                <path class="anatomy-part" data-part="Right Hamstring" d="M110,306 L147,306 L143,378 L104,376 Z" onclick="selectPart('Right Hamstring', this)" />
+                <path class="anatomy-part" data-part="Left Hamstring" d="M153,306 L190,306 L196,376 L157,378 Z" onclick="selectPart('Left Hamstring', this)" />
+                <path class="anatomy-part" data-part="Right Calf" d="M105,383 L142,384 L136,456 L108,456 Z" onclick="selectPart('Right Calf', this)" />
+                <path class="anatomy-part" data-part="Left Calf" d="M158,384 L195,383 L192,456 L164,456 Z" onclick="selectPart('Left Calf', this)" />
+
+                <!-- Anatomical Callout Labels -->
+                <text class="anatomy-label" x="150" y="54">OCCIPUT</text>
+                <text class="anatomy-label" x="150" y="110">CERVICAL</text>
+                <text class="anatomy-label" x="150" y="168">UPPER BACK</text>
+                <text class="anatomy-label" x="150" y="236">LUMBAR</text>
+              </g>
+            </svg>
+          </div>
+
+          <div>
+            <strong>Selected (<span id="selectedSideBadge">Front</span>):</strong> <span id="selectedPartLabel">Abdomen</span>
+            <div style="display:flex;align-items:center;gap:12px;margin:10px 0;">
+              <input id="painSlider" type="range" min="1" max="10" value="6" oninput="updatePainLabel()" style="flex:1;" />
+              <span id="painValue" class="tag amber">6/10 Moderate</span>
+            </div>
+            <div class="chip-row" id="qualityChips">
+              <button class="chip active" onclick="toggleChip(this)">Sharp</button>
+              <button class="chip" onclick="toggleChip(this)">Stiff</button>
+              <button class="chip" onclick="toggleChip(this)">Throbbing</button>
+              <button class="chip" onclick="toggleChip(this)">Burning</button>
+              <button class="chip" onclick="toggleChip(this)">Numbness</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="pill-btn cta" onclick="savePainEntry()">Log / Update Spot</button>
+              <button class="pill-btn" onclick="simulateEscalation()">Simulate Wait (+2)</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="card">
+            <h3>Clinician <em>Summary</em></h3>
+            <p id="clinicianSummary" class="muted"></p>
+            <div id="painEntries" class="entry-list"></div>
+          </div>
+          <div class="card">
+            <h3>Nurse-Call <em>Alert Console</em></h3>
+            <p class="muted">Simulates staff triggers with visual pulse, chime, and best-effort <code>navigator.vibrate</code>.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <select id="alertPattern" style="max-width:220px;">
+                <option value="double">Double Tap</option>
+                <option value="heartbeat">Heartbeat Pulse</option>
+                <option value="urgent">Urgent 3-Burst</option>
+              </select>
+              <button class="pill-btn" onclick="previewAlertPattern()">Preview Cue</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="pill-btn cta" onclick="triggerAlert('Doctor Calling: Room 4', 'Please head to Exam Room 4.', document.getElementById('alertPattern').value)">Call Room 4</button>
+              <button class="pill-btn soft" onclick="showToast('Status updated: Delay +10m')">Delay +10m</button>
+              <button class="pill-btn" onclick="showToast('Status updated: Labs Ready')">Labs Ready</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: CLINICIAN CARD -->
+    <section id="panel-room" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Show-to-Clinician <em>Card</em></h2>
+          <p class="muted">Instant preferences for Deaf, hard-of-hearing, and sensory-sensitive visits.</p>
+          <div class="chip-row">
+            <button class="chip active" onclick="toggleChip(this)">ASL Interpreter</button>
+            <button class="chip active" onclick="toggleChip(this)">Written Notes</button>
+            <button class="chip" onclick="toggleChip(this)">No Surprise Touch</button>
+            <button class="chip" onclick="toggleChip(this)">Low Light / Quiet</button>
+          </div>
+          <label class="muted">Allergies & Blood Type</label>
+          <input type="text" value="Penicillin (rash) • Latex sensitivity • Blood Type O+" style="margin-top:6px;" />
+          <div class="chip-row" style="margin-top:16px;">
+            <button class="pill-btn" onclick="toastReply('YES')">YES</button>
+            <button class="pill-btn" onclick="toastReply('NO')">NO</button>
+            <button class="pill-btn" onclick="toastReply('REPEAT SLOWER')">REPEAT SLOWER</button>
+            <button class="pill-btn" onclick="toastReply('WRITE IT DOWN')">WRITE IT DOWN</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Live <em>Captions</em></h2>
+          <p class="muted">Browser speech recognition with manual fallback for noisy waiting rooms.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button class="pill-btn cta" id="btnListen" onclick="toggleSpeechRecognition()">Start Live Captions</button>
+            <button class="pill-btn" onclick="appendCaption('Doctor: Take 1 tablet twice daily with food for 7 days.')">Sample Line</button>
+          </div>
+          <div id="captionBox" class="entry-list" style="max-height:200px;overflow:auto;"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input id="manualCaption" type="text" placeholder="Type clinician message..." />
+            <button class="pill-btn" onclick="addManualCaption()">Add</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: RX DECODER -->
+    <section id="panel-decoder" class="panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2>Prescription & <em>Discharge Decoder</em></h2>
+            <p class="muted">Turns dense medical shorthand into calm, readable schedules with Web Speech read-aloud.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="pill-btn" onclick="loadSampleRx('antibiotic')">Sample: Antibiotic</button>
+            <button class="pill-btn" onclick="loadSampleRx('elderly')">Sample: Senior Multi-Rx</button>
+            <button class="pill-btn" onclick="downloadICS()">Export .ICS</button>
+          </div>
+        </div>
+
+        <textarea id="rxInput" rows="3" style="margin-top:14px;">Take 1 tab PO BID w/ meals x 7d. Acetaminophen 500mg PO q6h PRN pain (max 3000mg/day). Avoid alcohol; stop and seek urgent care if rash, swelling, or trouble breathing.</textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button class="pill-btn cta" onclick="decodeRx()">Decode to Plain Language</button>
+          <button class="pill-btn soft" onclick="speakSchedule()">Read Aloud (Web Speech)</button>
+          <button class="pill-btn" onclick="stopSpeech()">Stop Audio</button>
+        </div>
+
+        <div class="diff-grid">
+          <div class="diff-box">
+            <div class="tag amber" style="display:inline-block;margin-bottom:6px;">Before • Jargon</div>
+            <p id="rawDiff" class="muted" style="margin:0;"></p>
+          </div>
+          <div class="diff-box after">
+            <div class="tag" style="display:inline-block;margin-bottom:6px;">After • Plain Language</div>
+            <p id="plainSummary" style="margin:0;font-weight:500;"></p>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:16px;">
+          <div id="slotMorning" class="slot-card"><strong>Morning</strong><p id="morningText" class="muted" style="margin-bottom:0;"></p></div>
+          <div id="slotAfternoon" class="slot-card"><strong>Afternoon</strong><p id="afternoonText" class="muted" style="margin-bottom:0;"></p></div>
+          <div id="slotNight" class="slot-card"><strong>Night</strong><p id="nightText" class="muted" style="margin-bottom:0;"></p></div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="diff-box"><h3>Dosage Guardrails</h3><ul id="guardrailList" style="margin:0;padding-left:18px;"></ul></div>
+          <div class="diff-box"><h3>Red Flags to Watch For</h3><div id="redFlagList" class="chip-row"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: CHEMIST & DELIVERY -->
+    <section id="panel-chemist" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Chemist Routing & <em>Doorstep Delivery</em></h2>
+          <p class="muted">Partner with local chemist shops so elderly or mobility-limited patients skip standing in queues.</p>
+          <select id="chemistSelect" style="margin:12px 0;">
+            <option>CityCare Chemist (0.8 km) — Stock Verified • 4% margin</option>
+            <option>Sunrise Generic Pharmacy (1.6 km) — Cold-Chain Ready • 5% margin</option>
+            <option>Metro Accessibility Meds (2.3 km) — Senior Priority • 4.5% margin</option>
+          </select>
+          <label class="entry" style="cursor:pointer;">
+            <span><strong>Assisted Home Delivery</strong><br /><span class="muted">For elderly or unable-to-stand patients</span></span>
+            <input id="deliveryToggle" type="checkbox" checked style="width:20px;height:20px;" />
+          </label>
+          <input id="addressInput" type="text" value="Flat 3B, Oak Residency • Ring bell twice" style="margin:12px 0;" />
+          <button class="pill-btn cta" onclick="placeDemoOrder()">Send for Pharmacist Verification</button>
+        </div>
+        <div class="card">
+          <h2>Order & <em>Impact Status</em></h2>
+          <div id="orderStatus" class="entry" style="font-weight:700;">No active chemist order yet.</div>
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="slot-card"><span class="muted">Partner Model</span><div style="font-size:1.3rem;font-weight:800;">B2B2C Routing</div></div>
+            <div class="slot-card"><span class="muted">Safety Gate</span><div style="font-size:1.3rem;font-weight:800;">Licensed Rx Check</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 5: BUSINESS -->
+    <section id="panel-pitch" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Business & <em>Profitability</em></h2>
+          <ul>
+            <li><strong>Chemist Commissions:</strong> Small referral fee per verified refill or assisted home delivery.</li>
+            <li><strong>Clinic SaaS Seats:</strong> Waiting-room tablet & nurse-call console licensing for clinics.</li>
+            <li><strong>Ethical Free Core:</strong> Emergency & accessibility cards stay free for patients.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Honest <em>Boundaries</em></h2>
+          <ul>
+            <li>Not a diagnosis tool, certified interpreter, or standalone HIPAA/EHR system.</li>
+            <li>Web vibration varies by OS/browser (iOS Safari/locked states need native wrappers).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Prototype Notice:</strong> SilentCare is a hackathon demo for accessible clinical communication and pharmacy routing—not a medical device or licensed pharmacy system.
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const riverTextPath = document.getElementById("riverTextPath");
+    function updateRiverWave() {
+      if (document.body.classList.contains("calm-mode")) return;
+      const offset = (((window.scrollY || 0) * 0.065) % 45) - 22;
+      riverTextPath.setAttribute("startOffset", `${offset.toFixed(2)}%`);
+    }
+    window.addEventListener("scroll", updateRiverWave, { passive: true });
+    updateRiverWave();
+
+    let fontScale = 1;
+    let currentView = "front";
+    let selectedPart = "Abdomen";
+    let wipeSeconds = 900;
+    let painLogs = [
+      { side: "front", part: "Abdomen", score: 5, prevScore: null, quality: "Sharp" },
+      { side: "back", part: "Lower Back (Lumbar)", score: 6, prevScore: null, quality: "Stiff" }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.add("show");
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${name}`));
+    }
+    function toggleClass(cls, btnId) {
+      document.body.classList.toggle(cls);
+      document.getElementById(btnId).classList.toggle("active");
+    }
+    function stepFont(d) {
+      fontScale = Math.min(1.5, Math.max(0.9, Number((fontScale + d).toFixed(2))));
+      document.documentElement.style.setProperty("--font-scale", fontScale);
+    }
+
+    function setBodyView(view) {
+      currentView = view;
+      const isBack = view === "back";
+      document.getElementById("btnFront").classList.toggle("active", !isBack);
+      document.getElementById("btnBack").classList.toggle("active", isBack);
+      document.getElementById("layer-front").classList.toggle("hidden", isBack);
+      document.getElementById("layer-back").classList.toggle("hidden", !isBack);
+      document.getElementById("modelViewTitle").textContent = isBack ? "FIG 1B • POSTERIOR (BACK)" : "FIG 1A • ANTERIOR (FRONT)";
+      document.getElementById("modelViewHint").textContent = isBack ? "Click cervical spine, traps, lumbar, glutes" : "Click neck, shoulders, chest, limbs";
+      document.getElementById("selectedSideBadge").textContent = isBack ? "Back" : "Front";
+
+      selectedPart = isBack ? "Lower Back (Lumbar)" : "Abdomen";
+      document.getElementById("selectedPartLabel").textContent = selectedPart;
+      syncAnatomyHighlight();
+    }
+
+    function selectPart(label, el) {
+      selectedPart = label;
+      document.getElementById("selectedPartLabel").textContent = label;
+      syncAnatomyHighlight(el);
+    }
+
+    function syncAnatomyHighlight(activeEl = null) {
+      document.querySelectorAll(".anatomy-part").forEach(p => {
+        p.classList.remove("selected", "logged-mild", "logged-mod", "logged-severe");
+        const side = p.closest("#layer-back") ? "back" : "front";
+        const partName = p.dataset.part;
+        const log = painLogs.find(e => e.side === side && e.part === partName);
+        if (log) {
+          if (log.score <= 3) p.classList.add("logged-mild");
+          else if (log.score <= 6) p.classList.add("logged-mod");
+          else p.classList.add("logged-severe");
+        }
+        if (activeEl ? p === activeEl : (side === currentView && partName === selectedPart)) {
+          p.classList.add("selected");
+        }
+      });
+    }
+
+    function updatePainLabel() {
+      const v = Number(document.getElementById("painSlider").value);
+      const badge = document.getElementById("painValue");
+      badge.textContent = `${v}/10 ${v <= 3 ? "Mild" : v <= 6 ? "Moderate" : "Severe"}`;
+      badge.className = `tag ${v >= 7 ? "high" : "amber"}`;
+    }
+    function toggleChip(el) { el.classList.toggle("active"); }
+
+    function savePainEntry() {
+      const score = Number(document.getElementById("painSlider").value);
+      const quality = [...document.querySelectorAll("#qualityChips .chip.active")].map(c => c.textContent).join(", ") || "Discomfort";
+      const existing = painLogs.find(e => e.side === currentView && e.part === selectedPart);
+      if (existing) { existing.prevScore = existing.score; existing.score = score; existing.quality = quality; }
+      else painLogs.push({ side: currentView, part: selectedPart, score, prevScore: null, quality });
+      renderPainLogs();
+      syncAnatomyHighlight();
+      showToast(`Logged ${currentView.toUpperCase()} • ${selectedPart} (${score}/10)`);
+    }
+
+    function simulateEscalation() {
+      const target = painLogs.find(e => e.side === currentView) || painLogs[0];
+      if (!target) return;
+      target.prevScore = target.score;
+      target.score = Math.min(10, target.score + 2);
+      renderPainLogs();
+      syncAnatomyHighlight();
+      showToast(`Escalation: ${target.part} ${target.prevScore} → ${target.score}`);
+    }
+
+    function renderPainLogs() {
+      const list = document.getElementById("painEntries");
+      list.innerHTML = "";
+      painLogs.forEach((e, i) => {
+        const delta = e.prevScore !== null ? ` (${e.prevScore} → ${e.score} ${e.score > e.prevScore ? "↑" : "↓"})` : "";
+        const d = document.createElement("div");
+        d.className = "entry";
+        d.innerHTML = `
+          <div>
+            <span class="tag" style="margin-right:6px;">${e.side === "back" ? "BACK" : "FRONT"}</span>
+            <strong>${e.part}</strong>
+            <span class="tag ${e.score >= 7 ? "high" : ""}">${e.score}/10${delta}</span>
+            <div class="muted">${e.quality}</div>
+          </div>
+          <button class="pill-btn" onclick="painLogs.splice(${i},1);renderPainLogs();syncAnatomyHighlight()">Remove</button>
+        `;
+        list.appendChild(d);
+      });
+      document.getElementById("clinicianSummary").textContent =
+        painLogs.map(e => `[${e.side.toUpperCase()}] ${e.part} ${e.score}/10`).join(" • ") || "No symptoms logged yet.";
+    }
+
+    function vibratePattern(p) {
+      if (!("vibrate" in navigator)) return false;
+      const map = { double: [220,120,220], heartbeat: [120,100,200,360,120,100,200], urgent: [260,90,260,90,260] };
+      try { return navigator.vibrate(map[p] || map.double); } catch { return false; }
+    }
+    function previewAlertPattern() {
+      const p = document.getElementById("alertPattern").value;
+      const vib = vibratePattern(p);
+      showToast(vib ? `Preview + vibration (${p})` : `Preview cue (${p})`);
+    }
+    function triggerAlert(title, sub, p) {
+      document.getElementById("alertTitle").textContent = title;
+      document.getElementById("alertSub").textContent = sub;
+      document.getElementById("alertOverlay").classList.add("active");
+      vibratePattern(p);
+    }
+    function ackAlert() { document.getElementById("alertOverlay").classList.remove("active"); }
+    function appendCaption(line) {
+      const d = document.createElement("div"); d.className = "entry"; d.textContent = line;
+      document.getElementById("captionBox").prepend(d);
+    }
+    function addManualCaption() {
+      const el = document.getElementById("manualCaption");
+      if (!el.value.trim()) return; appendCaption(`Note: ${el.value.trim()}`); el.value = "";
+    }
+    function toastReply(r) { appendCaption(`Patient: ${r}`); showToast(`Replied: ${r}`); }
+    let recognition = null;
+    function toggleSpeechRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast("Speech recognition unavailable; use manual captions.");
+      if (recognition) { recognition.stop(); recognition = null; document.getElementById("btnListen").textContent = "Start Live Captions"; return; }
+      recognition = new SR(); recognition.continuous = true;
+      recognition.onresult = (e) => appendCaption(`Clinician: ${e.results[e.results.length - 1][0].transcript}`);
+      recognition.start(); document.getElementById("btnListen").textContent = "Stop Captions";
+    }
+    function loadSampleRx(t) {
+      document.getElementById("rxInput").value = t === "elderly"
+        ? "Metformin 500mg PO BID w/ meals. Lisinopril 10mg PO qAM. Acetaminophen 500mg PRN pain (max 3000mg/day). Dizziness warning when standing."
+        : "Take 1 tab PO BID w/ meals x 7d. Acetaminophen 500mg PO q6h PRN pain (max 3000mg/day). Avoid alcohol; stop and seek urgent care if rash, swelling, or trouble breathing.";
+      decodeRx();
+    }
+    function decodeRx() {
+      const raw = document.getElementById("rxInput").value.trim();
+      document.getElementById("rawDiff").textContent = raw;
+      document.getElementById("plainSummary").textContent = raw
+        .replace(/PO/gi, "by mouth").replace(/BID/gi, "twice a day")
+        .replace(/qAM/gi, "every morning").replace(/q6h/gi, "every 6 hours")
+        .replace(/PRN/gi, "only if needed for").replace(/w\/\s*meals/gi, "with food").replace(/x\s*7d/gi, "for 7 days");
+      document.getElementById("morningText").textContent = "1 tablet with breakfast.";
+      document.getElementById("afternoonText").textContent = "Symptom check if needed; drink water.";
+      document.getElementById("nightText").textContent = "1 tablet with dinner if prescribed twice daily.";
+      const g = [];
+      if (/acetaminophen/i.test(raw)) g.push("Track combined Acetaminophen total (demo max 3,000 mg/day).");
+      if (/alcohol/i.test(raw)) g.push("Avoid alcohol.");
+      if (/dizz/i.test(raw)) g.push("Stand up slowly to avoid dizziness.");
+      if (!g.length) g.push("Verify dose with your pharmacist before starting.");
+      document.getElementById("guardrailList").innerHTML = g.map(x => `<li>${x}</li>`).join("");
+      document.getElementById("redFlagList").innerHTML = ["Trouble breathing", "Face/lip swelling", "New rash", "Severe dizziness"]
+        .map(f => `<span class="tag high">${f}</span>`).join("");
+    }
+    function speakSchedule() {
+      if (!("speechSynthesis" in window)) return showToast("Web Speech unavailable.");
+      stopSpeech();
+      const slots = [
+        ["slotMorning", "Morning: " + document.getElementById("morningText").textContent],
+        ["slotAfternoon", "Afternoon: " + document.getElementById("afternoonText").textContent],
+        ["slotNight", "Night: " + document.getElementById("nightText").textContent]
+      ];
+      let i = 0;
+      const next = () => {
+        document.querySelectorAll(".slot-card").forEach(c => c.classList.remove("speaking"));
+        if (i >= slots.length) return;
+        document.getElementById(slots[i][0]).classList.add("speaking");
+        const u = new SpeechSynthesisUtterance(slots[i][1]);
+        u.onend = () => { i++; next(); };
+        speechSynthesis.speak(u);
+      };
+      next();
+    }
+    function stopSpeech() {
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      document.querySelectorAll(".slot-card").forEach(c => c.classList.remove("speaking"));
+    }
+    function downloadICS() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nSUMMARY:SilentCare Dose Check\r\nEND:VEVENT\r\nEND:VCALENDAR"], { type: "text/calendar" }));
+      a.download = "silentcare-reminder.ics"; a.click();
+    }
+    function placeDemoOrder() {
+      const shop = document.getElementById("chemistSelect").value;
+      const d = document.getElementById("deliveryToggle").checked;
+      document.getElementById("orderStatus").textContent = `Queued at ${shop} • ${d ? "Home Delivery" : "Pickup"}`;
+      showToast("Sent to chemist for verification");
+    }
+    setInterval(() => {
+      wipeSeconds = Math.max(0, wipeSeconds - 1);
+      document.getElementById("wipeTimer").textContent = `Auto-Wipe ${String(Math.floor(wipeSeconds/60)).padStart(2,"0")}:${String(wipeSeconds%60).padStart(2,"0")}`;
+      if (wipeSeconds === 0) wipeSession();
+    }, 1000);
+    function wipeSession() {
+      painLogs = []; renderPainLogs(); syncAnatomyHighlight();
+      document.getElementById("captionBox").innerHTML = "";
+      wipeSeconds = 900; showToast("Kiosk session wiped");
+    }
+
+    renderPainLogs();
+    syncAnatomyHighlight();
+    decodeRx();
+  </script>
+</body>
+</html>
